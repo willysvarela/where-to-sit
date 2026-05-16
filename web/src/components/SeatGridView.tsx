@@ -115,7 +115,7 @@ export function SeatGridView() {
       {offlineCameraList.length > 0 && (
         <div className="bg-red-950 border-b border-red-800 px-6 py-3">
           <p className="text-red-300 text-sm font-medium">
-            Camera offline: {offlineCameraList.map((c) => c.name).join(", ")} — affected seats shown in grey
+            Câmera offline: {offlineCameraList.map((c) => c.name).join(", ")} — assentos afetados aparecem em cinza
           </p>
         </div>
       )}
@@ -124,19 +124,19 @@ export function SeatGridView() {
       <div className="border-b border-gray-900 px-6 py-3 flex items-center gap-6">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400" />
-          <span className="text-gray-400 text-sm">{available} available</span>
+          <span className="text-gray-400 text-sm">{available} disponíveis</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-red-400" />
-          <span className="text-gray-400 text-sm">{occupied} occupied</span>
+          <span className="text-gray-400 text-sm">{occupied} ocupados</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-gray-500" />
-          <span className="text-gray-400 text-sm">{total - available - occupied} unknown</span>
+          <span className="text-gray-400 text-sm">{total - available - occupied} sem sinal</span>
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-emerald-400" : "bg-yellow-400"}`} />
-          <span className="text-gray-600 text-xs">{connected ? "Live" : "Reconnecting..."}</span>
+          <span className="text-gray-600 text-xs">{connected ? "Ao vivo" : "Reconectando..."}</span>
         </div>
       </div>
 
@@ -144,7 +144,7 @@ export function SeatGridView() {
       <div className="flex-1 p-8">
         {seats.length === 0 ? (
           <div className="flex items-center justify-center h-full">
-            <p className="text-gray-700 text-sm">No active event or seats configured.</p>
+            <p className="text-gray-700 text-sm">Nenhum evento ativo ou assentos configurados.</p>
           </div>
         ) : (
           <div className="space-y-3 max-w-5xl mx-auto">
