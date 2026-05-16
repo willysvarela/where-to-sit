@@ -1,0 +1,111 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "linux-musl-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  OPERATOR
+}
+
+enum EventStatus {
+  SETUP
+  ACTIVE
+  ENDED
+}
+
+enum CameraStatus {
+  ONLINE
+  OFFLINE
+  UNKNOWN
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      Role     @default(OPERATOR)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Event {
+  id          String      @id @default(cuid())
+  name        String
+  description String?
+  date        DateTime
+  venue       String
+  status      EventStatus @default(SETUP)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  cameras     Camera[]
+  seats       Seat[]
+  seatLogs    SeatStateLog[]
+}
+
+model Camera {
+  id         String       @id @default(cuid())
+  name       String
+  rtspUrl    String
+  status     CameraStatus @default(UNKNOWN)
+  lastSeenAt DateTime?
+  eventId    String
+  event      Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  seats      Seat[]
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
+model Seat {
+  id       String  @id @default(cuid())
+  label    String
+  row      String
+  col      Int
+  x        Float
+  y        Float
+  width    Float
+  height   Float
+  cameraId String
+  camera   Camera  @relation(fields: [cameraId], references: [id], onDelete: Cascade)
+  eventId  String
+  event    Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  state    SeatState?
+  logs     SeatStateLog[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([eventId, label])
+}
+
+model SeatState {
+  id         String   @id @default(cuid())
+  seatId     String   @unique
+  seat       Seat     @relation(fields: [seatId], references: [id], onDelete: Cascade)
+  isOccupied Boolean  @default(false)
+  updatedAt  DateTime @updatedAt
+}
+
+model SeatStateLog {
+  id         String   @id @default(cuid())
+  seatId     String
+  seat       Seat     @relation(fields: [seatId], references: [id], onDelete: Cascade)
+  eventId    String
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  isOccupied Boolean
+  timestamp  DateTime @default(now())
+
+  @@index([eventId, timestamp])
+  @@index([seatId, timestamp])
+}
+
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}

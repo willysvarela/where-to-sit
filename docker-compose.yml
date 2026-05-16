@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: wheretosit
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/wheretosit
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?NEXTAUTH_SECRET is required}
+      VISION_SERVICE_URL: http://vision:8000
+      VISION_WEBHOOK_SECRET: ${VISION_WEBHOOK_SECRET:?VISION_WEBHOOK_SECRET is required}
+      FRAME_INTERVAL_SECONDS: ${FRAME_INTERVAL_SECONDS:-3}
+      CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-0.6}
+      CONSECUTIVE_FRAMES: ${CONSECUTIVE_FRAMES:-2}
+    ports:
+      - "3000:3000"
+
+  vision:
+    build:
+      context: ./vision
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      WEBHOOK_URL: http://web:3000/api/seat-state/webhook
+      VISION_WEBHOOK_SECRET: ${VISION_WEBHOOK_SECRET:?VISION_WEBHOOK_SECRET is required}
+      FRAME_INTERVAL_SECONDS: ${FRAME_INTERVAL_SECONDS:-3}
+      CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-0.6}
+      CONSECUTIVE_FRAMES: ${CONSECUTIVE_FRAMES:-2}
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  postgres_data:
